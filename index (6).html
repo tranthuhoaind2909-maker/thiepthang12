@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thiệp Giáng Sinh</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Dancing+Script:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#07090d; --panel:#10151d; --panel2:#171e29; --line:#273142;
+  --fg:#eef2f7; --mute:#93a0b4; --green:#3fae63; --gold:#f6c75a; --red:#e0485a;
+  --script:"Dancing Script","Brush Script MT",cursive;
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+#home{max-width:560px;margin:0 auto;padding-block:28px 60px}
+.brand{font-family:var(--script);font-size:44px;line-height:1.1;text-align:center;color:var(--gold);margin:6px 0 2px}
+.sub{text-align:center;color:var(--mute);margin:0 0 22px}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:12px;border:1px solid var(--line);margin-bottom:18px}
+.tabs button{flex:1;min-width:0;border:0;background:none;padding:10px 8px;border-radius:8px;cursor:pointer;color:var(--mute);font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--panel2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);min-width:0}
+input[type=text],input[type=password],textarea{background:#0b0f15;border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;color:var(--fg)}
+textarea{resize:vertical;min-height:76px}
+.gifts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.file{border:1px dashed var(--line);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#0b0f15;color:var(--fg);min-width:0}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.file input{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.th{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;right:0;top:0;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;line-height:1;font-size:12px}
+.btn{border:0;border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:600;background:var(--green);color:#04130a}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg);font-weight:500}
+.btn.gold{background:var(--gold);color:#241a00}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns .btn{flex:1;min-width:140px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.err{color:#ff8a98;font-size:13px;margin:0;min-height:1em}
+.result{background:#0b0f15;border:1px solid var(--gold);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;letter-spacing:.18em;color:var(--gold);text-align:center;user-select:all}
+.linkbox{font-size:12px;word-break:break-all;color:var(--mute);background:#07090d;border-radius:8px;padding:8px;user-select:all}
+.codein{text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;letter-spacing:.2em;text-transform:uppercase}
+
+/* ---- Stage ---- */
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 100%,#10161f 0,#07090d 70%);z-index:20;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 56px) 20px 0;text-align:center;pointer-events:none}
+#greet{font-family:var(--script);font-size:clamp(30px,7vw,52px);line-height:1.15;color:var(--gold);margin:0;text-shadow:0 0 24px rgba(246,199,90,.45);opacity:0;transition:opacity 1.5s}
+#msg{margin:4px auto 0;max-width:520px;color:#dfe6f1;font-size:14px;opacity:0;transition:opacity 1.5s;white-space:pre-wrap}
+#greet.on,#msg.on{opacity:1}
+#close{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(16,21,29,.8);cursor:pointer;z-index:3;font-size:18px;line-height:1}
+#bottom{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 16px}
+#pickbtn{opacity:0;pointer-events:none;transition:opacity 1s}
+#pickbtn.on{opacity:1;pointer-events:auto}
+#ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#ctrl button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+#start{position:absolute;inset:0;z-index:5;background:rgba(7,9,13,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#start h2{font-family:var(--script);font-size:clamp(38px,9vw,64px);margin:0;color:var(--gold);font-weight:700}
+#giftpanel{position:absolute;inset:0;z-index:4;background:rgba(7,9,13,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+#giftpanel h3{font-family:var(--script);font-size:clamp(30px,7vw,46px);margin:0;color:var(--gold);text-align:center;font-weight:700}
+.gridg{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(420px,100%)}
+.gb{position:relative;aspect-ratio:1.15;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(160deg,#1f3a2b,#17222e);cursor:pointer;overflow:hidden;transition:transform .2s,border-color .2s;color:#fff}
+.gb:hover{transform:translateY(-3px) rotate(-1deg);border-color:var(--gold)}
+.gb::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:var(--red)}
+.gb::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 6px);height:12px;background:var(--red)}
+.gb i{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3a2a00;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px}
+/* reveal */
+#reveal{position:absolute;inset:0;z-index:6;background:rgba(7,9,13,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 16px;text-align:center;overflow:hidden}
+#reveal .mc{font-family:var(--script);font-size:clamp(44px,11vw,84px);line-height:1.1;color:var(--gold);margin:0;font-weight:700;text-shadow:0 0 30px rgba(246,199,90,.5)}
+#rGift{margin:0;color:#fff;font-size:17px}
+#rGift b{color:var(--gold)}
+#rFrom{margin:0;font-family:var(--script);font-size:30px;color:var(--gold)}
+#reel{position:relative;width:100%;height:calc(var(--w) + 60px);perspective:1000px;margin:4px 0}
+#spin{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:spin 26s linear infinite}
+.fr{position:absolute;width:var(--w);height:var(--w);left:calc(var(--w) / -2);top:calc(var(--w) / -2);border-radius:50%;
+  transform:rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r));
+  background:#0a0a0a;padding:7px;box-shadow:0 0 22px rgba(246,199,90,.25)}
+.fr::before{content:"";position:absolute;inset:0;border-radius:50%;border:5px dotted rgba(255,255,255,.85)}
+.fr img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+@keyframes spin{from{transform:translateZ(var(--z,-200px)) rotateX(-8deg) rotateY(0)}to{transform:translateZ(var(--z,-200px)) rotateX(-8deg) rotateY(-360deg)}}
+@media (prefers-reduced-motion:reduce){#spin{animation-duration:90s}}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1 class="brand">Thiệp Giáng Sinh</h1>
+  <p class="sub">Soạn một tấm thiệp, gửi mã cho người thương.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabEdit" aria-selected="false">Soạn thiệp</button>
+    <button role="tab" id="tabEnter" aria-selected="true">Nhập mã thiệp</button>
+  </div>
+
+  <section id="panePin" class="box" hidden>
+    <label>Mã PIN soạn thiệp<input type="password" id="pinIn" autocomplete="off"></label>
+    <p class="err" id="pErr" role="alert"></p>
+    <button class="btn gold" id="bPin" type="button">Vào soạn thiệp</button>
+  </section>
+
+  <section id="paneEdit" class="box" hidden>
+    <label>Tên người nhận<input type="text" id="fTo" maxlength="40" placeholder="Ví dụ: Bé yêu"></label>
+    <label>Tên người gửi<input type="text" id="fFrom" maxlength="40" placeholder="Ví dụ: Anh"></label>
+    <label>Lời chúc<textarea id="fMsg" maxlength="300">Chúc em một mùa Giáng sinh thật ấm áp và hạnh phúc. Anh yêu em!</textarea></label>
+    <div>
+      <div class="note" style="margin-bottom:8px">4 món quà (người nhận sẽ không thấy tên trước khi chọn)</div>
+      <div class="gifts">
+        <input type="text" class="fGift" maxlength="40" placeholder="Món quà 1" aria-label="Món quà 1">
+        <input type="text" class="fGift" maxlength="40" placeholder="Món quà 2" aria-label="Món quà 2">
+        <input type="text" class="fGift" maxlength="40" placeholder="Món quà 3" aria-label="Món quà 3">
+        <input type="text" class="fGift" maxlength="40" placeholder="Món quà 4" aria-label="Món quà 4">
+      </div>
+    </div>
+    <div class="row2">
+      <label class="file" for="fPhoto"><span id="photoName">Tải ảnh lên (tối đa 10)</span><input type="file" id="fPhoto" accept="image/*" multiple></label>
+      <label class="file" for="fMusic"><span id="musicName">Tải nhạc lên</span><input type="file" id="fMusic" accept="audio/*"></label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="note">Ảnh chạy vòng tròn như cuộn phim sau khi người nhận chọn quà. Nhạc nên dưới 5 MB.</p>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="btns">
+      <button class="btn ghost" id="bPreview" type="button">Xem thử</button>
+      <button class="btn gold" id="bSend" type="button">Hoàn tất và tạo mã</button>
+    </div>
+    <div class="result" id="done" hidden>
+      <div class="note" style="text-align:center">Thiệp đã hoàn tất. Gửi mã hoặc link này cho người nhận:</div>
+      <div class="code" id="doneCode"></div>
+      <div class="linkbox" id="doneLink"></div>
+      <div class="btns">
+        <button class="btn ghost" id="cCode" type="button">Chép mã</button>
+        <button class="btn ghost" id="cLink" type="button">Chép link</button>
+      </div>
+      <div class="note" id="pickState" style="text-align:center">Người nhận chưa chọn quà.</div>
+    </div>
+  </section>
+
+  <section id="paneEnter" class="box">
+    <label>Mã thiệp<input type="text" id="codeIn" class="codein" maxlength="8" autocomplete="off" placeholder="______"></label>
+    <p class="err" id="cErr" role="alert"></p>
+    <button class="btn gold" id="bOpen" type="button">Mở thiệp</button>
+  </section>
+</main>
+
+<div id="stage" hidden>
+  <canvas id="cv"></canvas>
+  <button id="close" aria-label="Đóng">✕</button>
+  <div id="top"><h2 id="greet"></h2><p id="msg"></p></div>
+  <div id="bottom">
+    <button class="btn gold" id="pickbtn" type="button">Chọn quà của em</button>
+    <div id="ctrl">
+      <button id="bReplay" type="button">Chạy lại</button>
+      <button id="bPause" type="button">Tạm dừng</button>
+      <button id="bMute" type="button">Tắt nhạc</button>
+    </div>
+  </div>
+  <div id="start"><h2 id="startT"></h2><button class="btn gold" id="bStart" type="button">Chạm để mở thiệp</button></div>
+  <div id="giftpanel" hidden><h3>Chọn 1 món quà bí mật nhé</h3><div class="gridg" id="gridg"></div></div>
+  <div id="reveal" hidden>
+    <p class="mc">Merry Christmas</p>
+    <div id="reel"><div id="spin"></div></div>
+    <p id="rGift"></p><p id="rFrom"></p>
+    <button class="btn ghost" id="rBack" type="button">Xem lại cây thông</button>
+  </div>
+</div>
+<audio id="aud" loop preload="auto"></audio>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const CFG=window.XMAS_CONFIG||{};
+let fdb=null;
+try{ if(window.firebase && CFG.firebase && CFG.firebase.projectId){ firebase.initializeApp(CFG.firebase); fdb=firebase.firestore(); } }catch(e){ console.error(e); }
+
+// ---------- tabs / PIN ----------
+let unlocked=!CFG.EDITOR_PIN;
+function showTab(t){
+  $("#paneEdit").hidden=!(t==="edit"&&unlocked); $("#panePin").hidden=!(t==="edit"&&!unlocked); $("#paneEnter").hidden=t!=="enter";
+  $("#tabEdit").setAttribute("aria-selected",t==="edit"); $("#tabEnter").setAttribute("aria-selected",t==="enter");
+}
+$("#tabEdit").onclick=()=>showTab("edit"); $("#tabEnter").onclick=()=>showTab("enter");
+$("#bPin").onclick=()=>{ if($("#pinIn").value===CFG.EDITOR_PIN){ unlocked=true; showTab("edit"); } else $("#pErr").textContent="Sai mã PIN."; };
+$("#pinIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#bPin").click(); });
+
+// ---------- editor ----------
+let photos=[]; // {blob,url}
+let musicFile=null;
+const SQ=560;
+function squareJpeg(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{ const s=Math.min(img.width,img.height), sx=(img.width-s)/2, sy=(img.height-s)/2;
+      const c=document.createElement("canvas"); c.width=c.height=SQ; c.getContext("2d").drawImage(img,sx,sy,s,s,0,0,SQ,SQ);
+      URL.revokeObjectURL(u); c.toBlob(b=>b?res(b):rej(new Error("img")),"image/jpeg",.8); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error("img")); }; img.src=u;
+  });
+}
+function drawThumbs(){
+  const t=$("#thumbs"); t.textContent="";
+  photos.forEach((p,i)=>{ const d=document.createElement("div"); d.className="th"; const im=document.createElement("img"); im.src=p.url; im.alt="";
+    const b=document.createElement("button"); b.type="button"; b.textContent="✕"; b.setAttribute("aria-label","Xóa ảnh");
+    b.onclick=()=>{ URL.revokeObjectURL(p.url); photos.splice(i,1); drawThumbs(); };
+    d.append(im,b); t.appendChild(d); });
+  $("#photoName").textContent=photos.length?("Đã chọn "+photos.length+"/10 ảnh, bấm để thêm"):"Tải ảnh lên (tối đa 10)";
+}
+$("#fPhoto").onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=""; $("#eErr").textContent="";
+  for(const f of files){ if(photos.length>=10){ $("#eErr").textContent="Tối đa 10 ảnh."; break; }
+    try{ const b=await squareJpeg(f); photos.push({blob:b,url:URL.createObjectURL(b)}); }catch(_){ $("#eErr").textContent="Có ảnh không đọc được."; } }
+  drawThumbs();
+};
+$("#fMusic").onchange=e=>{
+  const f=e.target.files[0]||null; $("#eErr").textContent="";
+  if(f && f.size>5.2*1024*1024){ $("#eErr").textContent="Nhạc quá lớn ("+(f.size/1048576).toFixed(1)+" MB). Hãy dùng file dưới 5 MB."; e.target.value=""; return; }
+  musicFile=f; $("#musicName").textContent=f?f.name:"Tải nhạc lên";
+};
+function readForm(){ return {to:$("#fTo").value.trim(),from:$("#fFrom").value.trim(),msg:$("#fMsg").value.trim(),gifts:$$(".fGift").map(i=>i.value.trim())}; }
+function validate(f){ if(!f.to) return "Hãy nhập tên người nhận."; if(f.gifts.some(g=>!g)) return "Hãy điền đủ 4 món quà."; if(!photos.length) return "Hãy tải ít nhất 1 ảnh."; return ""; }
+$("#bPreview").onclick=()=>{
+  const f=readForm(), v=validate(f); $("#eErr").textContent=v; if(v) return;
+  playCard({...f,photos:photos.map(p=>p.url),audio:musicFile?URL.createObjectURL(musicFile):""},"");
+};
+const toB64=b=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(b); });
+function makeCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(const x of crypto.getRandomValues(new Uint8Array(6))) s+=a[x%a.length]; return s; }
+let unsubPick=null;
+$("#bSend").onclick=async()=>{
+  const f=readForm(), v=validate(f); $("#eErr").textContent=v; if(v) return;
+  if(!fdb){ $("#eErr").textContent="Chưa cấu hình Firebase trong config.js (xem README.md). Hiện chỉ dùng được Xem thử."; return; }
+  const b=$("#bSend"); b.disabled=true;
+  try{
+    let code="",n=0; do{ code=makeCode(); n++; } while((await fdb.doc("cards/"+code).get()).exists && n<8);
+    const ref=fdb.doc("cards/"+code);
+    // media trước, thẻ chính sau cùng (thẻ xuất hiện nghĩa là đã đủ dữ liệu)
+    for(let i=0;i<photos.length;i++){ b.textContent="Đang tải ảnh "+(i+1)+"/"+photos.length+"..."; await ref.collection("media").doc("p"+i).set({d:await toB64(photos[i].blob)}); }
+    let nAudio=0;
+    if(musicFile){ const s=await toB64(musicFile), CH=699996; nAudio=Math.ceil(s.length/CH);
+      for(let i=0;i<nAudio;i++){ b.textContent="Đang tải nhạc "+(i+1)+"/"+nAudio+"..."; await ref.collection("media").doc("a"+i).set({d:s.slice(i*CH,(i+1)*CH)}); } }
+    await ref.set({to:f.to,from:f.from,msg:f.msg,gifts:f.gifts,nPhotos:photos.length,nAudio,audioType:musicFile?(musicFile.type||"audio/mpeg"):"",createdAt:Date.now()});
+    const link=location.href.split("#")[0]+"#"+code;
+    $("#doneCode").textContent=code; $("#doneLink").textContent=link; $("#done").hidden=false;
+    $("#cCode").onclick=()=>copy(code,$("#cCode"),$("#doneCode")); $("#cLink").onclick=()=>copy(link,$("#cLink"),$("#doneLink"));
+    $("#done").scrollIntoView({behavior:"smooth",block:"center"});
+    if(unsubPick) unsubPick();
+    unsubPick=ref.onSnapshot(s=>{ const d=s.data(); $("#pickState").textContent=(d&&d.pick)?("Người nhận đã chọn: "+d.pick.gift):"Người nhận chưa chọn quà."; });
+  }catch(e){ $("#eErr").textContent="Không tạo được thiệp: "+(e&&e.message||"lỗi không rõ"); }
+  b.disabled=false; b.textContent="Hoàn tất và tạo mã";
+};
+function copy(t,btn,el){
+  const ok=()=>{ const o=btn.textContent; btn.textContent="Đã chép"; setTimeout(()=>btn.textContent=o,1400); };
+  const fb=()=>{ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); };
+  try{ navigator.clipboard.writeText(t).then(ok,fb); }catch(e){ fb(); }
+}
+
+// ---------- nhập mã ----------
+$("#codeIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#bOpen").click(); });
+$("#bOpen").onclick=()=>openCode($("#codeIn").value.trim().toUpperCase());
+async function openCode(code){
+  $("#cErr").textContent="";
+  if(!/^[A-Z0-9]{4,8}$/.test(code)){ $("#cErr").textContent="Mã gồm 6 ký tự chữ và số."; return; }
+  if(!fdb){ $("#cErr").textContent="Trang chưa được kết nối dữ liệu (thiếu cấu hình Firebase)."; return; }
+  const b=$("#bOpen"); b.disabled=true; b.textContent="Đang mở...";
+  try{
+    const ref=fdb.doc("cards/"+code), s=await ref.get();
+    if(!s.exists){ $("#cErr").textContent="Không tìm thấy thiệp với mã này."; return; }
+    const d=s.data();
+    const get=id=>ref.collection("media").doc(id).get().then(x=>x.data().d);
+    const ps=await Promise.all(Array.from({length:d.nPhotos},(_,i)=>get("p"+i)));
+    let audio="";
+    if(d.nAudio){ const cs=await Promise.all(Array.from({length:d.nAudio},(_,i)=>get("a"+i)));
+      const bin=atob(cs.join("")), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      audio=URL.createObjectURL(new Blob([u8],{type:d.audioType||"audio/mpeg"})); }
+    playCard({to:d.to,from:d.from,msg:d.msg,gifts:d.gifts,photos:ps.map(x=>"data:image/jpeg;base64,"+x),audio},code,d.pick||null);
+  }catch(e){ $("#cErr").textContent="Không mở được thiệp: "+(e&&e.message||"lỗi"); }
+  finally{ b.disabled=false; b.textContent="Mở thiệp"; }
+}
+
+// ---------- sân khấu ----------
+const cv=$("#cv"), ctx=cv.getContext("2d"), aud=$("#aud");
+let card=null, cardCode="", t0=0, paused=false, raf=0, pausedAt=0, pausedTotal=0, W=0,H=0,DPR=1;
+let parts=[], flakes=[], picked=null, shownMsg=false, TH=300, BY=500;
+const TAU=Math.PI*2;
+function buildTree(){
+  parts=[];
+  for(let i=0;i<3200;i++){ const y=Math.pow(Math.random(),.85), r=(1-y)*(.55+.45*Math.sqrt(Math.random())), tone=Math.random();
+    parts.push({y,r,a:Math.random()*TAU,k:"f",c:tone<.5?"#2f9d55":tone<.85?"#43b868":"#1d7a40",s:1+Math.random()*1.3}); }
+  for(let i=0;i<900;i++){ const y=i/900*.96; parts.push({y,r:(1-y)*1.03,a:y*34,k:"g",c:"#f6d98a",s:1.6}); }
+  const oc=["#e0485a","#f6c75a","#6ab7ff","#ffffff","#ff9ad1"];
+  for(let i=0;i<70;i++){ const y=.06+Math.random()*.84; parts.push({y,r:(1-y)*1.06,a:Math.random()*TAU,k:"o",c:oc[i%5],s:3+Math.random()*2.2,ph:Math.random()*TAU}); }
+  flakes=[]; for(let i=0;i<220;i++) flakes.push({x:Math.random(),y:Math.random(),s:.6+Math.random()*1.8,v:.02+Math.random()*.06,d:Math.random()*TAU});
+}
+// Cây nằm hoàn toàn dưới khối chữ: đo đáy khối chữ rồi tính cỡ cây.
+function layout(){
+  DPR=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  const textBottom=$("#top").getBoundingClientRect().bottom;
+  const bottomH=$("#bottom").getBoundingClientRect().height+24;
+  BY=H-bottomH-12;
+  const avail=BY-textBottom-30; // chừa chỗ cho sao
+  TH=Math.max(110,Math.min(avail/1.1,W*1.0,H*.62));
+}
+addEventListener("resize",()=>{ if(!$("#stage").hidden) layout(); });
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+function frame(now){
+  raf=requestAnimationFrame(frame);
+  if(paused) return;
+  const t=(now-t0-pausedTotal)/1000, th=TH, R=th*.36, cx=W/2, by=BY, grow=ease(t/5.5);
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(cx,by+th*.04,0,cx,by+th*.04,th*.85);
+  g.addColorStop(0,"rgba(255,255,255,.95)"); g.addColorStop(.25,"rgba(255,255,255,.5)"); g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.save(); ctx.translate(0,by+th*.04); ctx.scale(1,.22); ctx.translate(0,-(by+th*.04)); ctx.globalAlpha=Math.min(1,t/1.5); ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(cx,by+th*.04,th*.85,0,TAU); ctx.fill(); ctx.restore(); ctx.globalAlpha=1;
+  const rot=t*.5, items=[];
+  for(const p of parts){ if(p.y>grow) continue;
+    const a=p.a+rot, x=Math.cos(a)*p.r*R, z=Math.sin(a)*p.r*R, ps=1/(1+z/(R*5));
+    items.push([cx+x*ps,by-p.y*th*ps,z,p,ps]); }
+  items.sort((a,b)=>b[2]-a[2]);
+  for(const [x,y,z,p,ps] of items){
+    ctx.globalAlpha=Math.max(.35,Math.min(1,.55+.45*(1-(z+R)/(2*R))));
+    if(p.k==="o"){ const tw=.6+.4*Math.sin(t*3+p.ph); ctx.shadowColor=p.c; ctx.shadowBlur=10*tw; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(x,y,p.s*ps*(th/330),0,TAU); ctx.fill(); ctx.shadowBlur=0; }
+    else { ctx.fillStyle=p.c; const s=p.s*ps*(th/420); ctx.fillRect(x-s/2,y-s/2,s,s); }
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#5b3a1e"; ctx.fillRect(cx-th*.02,by,th*.04,th*.05*ease(t));
+  const st=ease((t-5)/1.2);
+  if(st>0){ const sy=by-th*1.03, pulse=1+.12*Math.sin(t*3), rs=th*.045*st;
+    const sg=ctx.createRadialGradient(cx,sy,0,cx,sy,rs*4*pulse); sg.addColorStop(0,"rgba(255,236,170,.9)"); sg.addColorStop(1,"rgba(255,236,170,0)");
+    ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(cx,sy,rs*4*pulse,0,TAU); ctx.fill();
+    ctx.fillStyle="#fff3c0"; ctx.beginPath();
+    for(let i=0;i<10;i++){ const rr=i%2?rs*.45:rs, an=-Math.PI/2+i*Math.PI/5; ctx.lineTo(cx+Math.cos(an)*rr,sy+Math.sin(an)*rr); }
+    ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle="#fff";
+  for(const f of flakes){ f.y+=f.v*.016*(1+f.s*.2); f.x+=Math.sin(t+f.d)*.0004; if(f.y>1){ f.y=-.02; f.x=Math.random(); }
+    ctx.globalAlpha=.4+f.s*.25; ctx.beginPath(); ctx.arc(f.x*W,f.y*H,f.s,0,TAU); ctx.fill(); }
+  ctx.globalAlpha=1;
+  if(t>6 && !shownMsg){ shownMsg=true; $("#greet").classList.add("on"); $("#msg").classList.add("on"); }
+  if(t>7.5) $("#pickbtn").classList.add("on");
+}
+function resetScene(){
+  t0=performance.now(); pausedTotal=0; paused=false; shownMsg=false;
+  $("#greet").classList.remove("on"); $("#msg").classList.remove("on"); $("#pickbtn").classList.remove("on");
+  $("#bPause").textContent="Tạm dừng";
+}
+function playCard(c,code,pick){
+  card=c; cardCode=code; picked=pick||null;
+  $("#stage").hidden=false; document.body.style.overflow="hidden";
+  $("#greet").textContent="Giáng sinh vui vẻ, "+c.to; $("#msg").textContent=(c.msg||"")+(c.from?"\n— "+c.from:"");
+  $("#startT").textContent=c.from?(c.from+" gửi tặng "+c.to):"Một tấm thiệp dành cho "+c.to;
+  $("#pickbtn").textContent=picked?"Xem lại quà của em":"Chọn quà của em";
+  layout(); buildTree(); resetScene();
+  $("#start").hidden=false; $("#giftpanel").hidden=true; $("#reveal").hidden=true;
+  aud.pause(); aud.src=c.audio||""; aud.muted=false; $("#bMute").textContent="Tắt nhạc"; $("#bMute").hidden=!c.audio;
+  cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);
+}
+$("#bStart").onclick=()=>{ $("#start").hidden=true; resetScene(); if(card.audio) aud.play().catch(()=>{}); };
+$("#close").onclick=()=>{ $("#stage").hidden=true; document.body.style.overflow=""; cancelAnimationFrame(raf); aud.pause(); };
+$("#bReplay").onclick=()=>{ resetScene(); $("#giftpanel").hidden=true; $("#reveal").hidden=true; if(card.audio){ aud.currentTime=0; aud.play().catch(()=>{}); } };
+$("#bPause").onclick=()=>{ paused=!paused;
+  if(paused){ pausedAt=performance.now(); aud.pause(); $("#bPause").textContent="Tiếp tục"; }
+  else { pausedTotal+=performance.now()-pausedAt; if(card.audio) aud.play().catch(()=>{}); $("#bPause").textContent="Tạm dừng"; } };
+$("#bMute").onclick=()=>{ aud.muted=!aud.muted; $("#bMute").textContent=aud.muted?"Bật nhạc":"Tắt nhạc"; };
+$("#pickbtn").onclick=()=>{
+  if(picked){ showReveal(picked.gift); return; }
+  const gp=$("#gridg"); gp.textContent="";
+  card.gifts.forEach((g,i)=>{ const b=document.createElement("button"); b.className="gb"; b.type="button"; b.setAttribute("aria-label","Hộp quà bí mật "+(i+1));
+    const s=document.createElement("i"); s.textContent="?"; b.appendChild(s); b.onclick=()=>choose(i,g); gp.appendChild(b); });
+  $("#giftpanel").hidden=false;
+};
+async function choose(i,g){
+  picked={gift:g,index:i,at:Date.now()};
+  $("#giftpanel").hidden=true; $("#pickbtn").textContent="Xem lại quà của em"; showReveal(g);
+  if(cardCode && fdb){ try{ await fdb.doc("cards/"+cardCode).update({pick:picked}); }catch(e){ console.warn(e); } }
+}
+function showReveal(g){
+  const n=card.photos.length, w=Math.min(150,Math.max(88,innerWidth*.3));
+  const r=Math.max(w*1.15, w/(2*Math.tan(Math.PI/Math.max(n,3)))*1.45);
+  const reel=$("#reel"); reel.style.setProperty("--w",w+"px");
+  const sp=$("#spin"); sp.textContent=""; sp.style.setProperty("--n",n); sp.style.setProperty("--r",r+"px");
+  sp.style.animationName="none"; void sp.offsetWidth; sp.style.animationName="";
+  card.photos.forEach((u,i)=>{ const f=document.createElement("div"); f.className="fr"; f.style.setProperty("--i",i); const im=document.createElement("img"); im.src=u; im.alt="Ảnh kỷ niệm "+(i+1); f.appendChild(im); sp.appendChild(f); });
+  const z=-r; sp.style.setProperty("--z",z+"px");
+  $("#rGift").textContent=""; const b=document.createElement("b"); b.textContent=g; $("#rGift").append("Quà của em: ",b);
+  $("#rFrom").textContent=card.from?("Yêu em, "+card.from):"";
+  $("#reveal").hidden=false;
+}
+$("#rBack").onclick=()=>{ $("#reveal").hidden=true; };
+
+// khởi động
+if(unlocked) showTab("edit"); else showTab("enter");
+if(!CFG.EDITOR_PIN) $("#tabEdit").hidden=false;
+const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();
+if(/^[A-Z0-9]{4,8}$/.test(h)){ $("#codeIn").value=h; showTab("enter"); openCode(h); } else if(CFG.EDITOR_PIN){ showTab("enter"); }
+})();
+</script>
+</body>
+</html>
